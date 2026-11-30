@@ -1,7 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
-from extensions import db, mail # Assuming you add mail to extensions.py
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from extensions import db, mail
 from models import User, PasswordResetToken
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from flask_mail import Message
 import random
 import string
@@ -121,12 +121,15 @@ def reset_password(token):
             
         user = User.query.get(reset_record.user_id)
         if user:
+            # Hash the new password and save
             user.password = generate_password_hash(new_password)
-            db.session.delete(reset_record) # Delete token so it can't be reused
-            db.session.commit()
+            
+            # Delete the token so it can't be reused
+            db.session.delete(reset_record) 
+            db.session.commit() 
             
             flash("Your password has been successfully reset! Please log in.", "success")
-            # CHANGE THIS to your actual login route
+            # CHANGE THIS to your actual login route if needed
             return redirect('/login') 
             
     return render_template('reset_password.html')
